@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Shubam Koundel Portfolio - Full Control Panel CMS" />
+  <title>Portfolio Control Center | Shubam Koundel</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Stylesheet -->
+
+  <style>
+    /* Dedicated Full-Page Admin Dashboard Layout */
+    body.admin-body {
+      overflow-y: auto !important;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+
+    .admin-page-container {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .admin-card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 24px;
+      backdrop-filter: blur(16px);
+    }
+
+    .admin-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* SCROLLABLE HORIZONTAL TAB BAR */
+    .admin-nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto !important;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+      scrollbar-width: thin !important;
+    }
+
+    .admin-nav-tabs::-webkit-scrollbar {
+      height: 6px;
+    }
+    .admin-nav-tabs::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .admin-nav-tabs::-webkit-scrollbar-thumb {
+      background: var(--accent-secondary);
+      border-radius: 3px;
+    }
+
+    .admin-tab-btn {
+      padding: 8px 14px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .admin-tab-btn:hover,
+    .admin-tab-btn.active {
+      background: var(--accent-gradient);
+      border-color: var(--accent-secondary);
+      color: #ffffff;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .admin-tab-pane {
+      display: none;
+    }
+    .admin-tab-pane.active {
+      display: block;
+    }
+
+    .component-group-title {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      color: var(--accent-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* VISIBLE GLOWING SCROLLBAR FOR SUMMARY LISTS */
+    .cms-interactive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 520px;
+      overflow-y: auto !important;
+      padding-right: 10px;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+      scrollbar-width: auto !important;
+    }
+
+    .cms-summary-card {
+      background: var(--bg-secondary);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .cms-summary-card:hover {
+      border-color: var(--accent-secondary);
+      transform: translateY(-2px);
+    }
+
+    .cms-summary-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cms-summary-title {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cms-summary-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .cms-summary-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* POP-UP EDITOR MODAL STYLES */
+    .edit-popup-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(10px);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+      padding: 20px;
+    }
+
+    .edit-popup-modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .edit-popup-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color-hover);
+      border-radius: var(--radius-lg);
+      max-width: 650px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 35px rgba(99, 102, 241, 0.35);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+      overflow: hidden;
+    }
+
+    .edit-popup-modal-overlay.active .edit-popup-container {
+      transform: scale(1);
+    }
+
+    .edit-popup-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+    }
+
+    .edit-popup-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      color: var(--accent-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edit-popup-body {
+      padding: 20px;
+      overflow-y: auto !important;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: auto;
+    }
+
+    .edit-popup-body::-webkit-scrollbar {
+      width: 8px;
+    }
+    .edit-popup-body::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .edit-popup-body::-webkit-scrollbar-thumb {
+      background: var(--accent-secondary);
+      border-radius: 4px;
+    }
+
+    .edit-popup-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-card);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    /* FULL WIDTH SLEEK INPUT BOX STYLING */
+    #admin-login-form input[type="password"],
+    #admin-login-form input[type="email"],
+    #admin-forgot-form input,
+    .edit-popup-body input[type="text"],
+    .edit-popup-body input[type="email"],
+    .edit-popup-body input[type="password"],
+    .edit-popup-body textarea,
+    .edit-popup-body select {
+      width: 100% !important;
+      box-sizing: border-box !important;
+      padding: 12px 16px !important;
+      background: rgba(0, 0, 0, 0.5) !important;
+      border: 1.5px solid rgba(139, 92, 246, 0.5) !important;
+      border-radius: var(--radius-sm) !important;
+      color: #ffffff !important;
+      font-family: var(--font-main) !important;
+      font-size: 0.95rem !important;
+      outline: none !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #admin-login-form input:focus,
+    #admin-forgot-form input:focus,
+    .edit-popup-body input:focus,
+    .edit-popup-body textarea:focus,
+    .edit-popup-body select:focus {
+      border-color: var(--accent-primary) !important;
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.5) !important;
+      background: rgba(0, 0, 0, 0.75) !important;
+    }
+
+    .btn-back-site {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .btn-back-site:hover {
+      color: var(--accent-secondary);
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/admin-DUtt4k2M.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/style-D2Fep9YH.js">
+  <link rel="stylesheet" crossorigin href="/assets/style-BRzHaFIn.css">
+</head>
+<body class="admin-body">
+
+  <div class="admin-page-container">
+
+    <!-- 1. LOGIN VIEW -->
+    <div id="admin-login-view" class="admin-card-box" style="max-width: 480px; margin: 60px auto;">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span class="section-badge"><i class="fa-solid fa-lock"></i> Security Login</span>
+        <h2 style="font-family: var(--font-heading); font-size: 1.8rem; margin-top: 6px; color: var(--text-primary);">Portfolio Control Center</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Enter your Security PIN to manage every section of your website.</p>
+      </div>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="admin-pin-input">Security PIN / Password</label>
+          <input type="password" id="admin-pin-input" placeholder="Enter Security PIN" required autofocus />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="admin-login-submit-btn" style="padding: 12px; margin-top: 10px;"><i class="fa-solid fa-right-to-bracket"></i> Log In to Dashboard</button>
+        <div class="form-link-row" style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+          <a href="index.html" class="btn-back-site"><i class="fa-solid fa-arrow-left"></i> Back to Main Website</a>
+          <button type="button" class="btn-text-link" id="forgot-pin-link" style="background: none; border: none; color: var(--accent-secondary); cursor: pointer; font-size: 0.85rem;"><i class="fa-solid fa-key"></i> Forgot Password?</button>
+        </div>
+        <div class="form-status-msg" id="admin-login-status" style="text-align: center; margin-top: 10px;"></div>
+      </form>
+    </div>
+
+    <!-- 2. FORGOT PASSWORD VIEW -->
+    <div id="admin-forgot-view" class="admin-card-box" style="max-width: 480px; margin: 60px auto; display: none;">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span class="section-badge"><i class="fa-solid fa-key"></i> PIN Recovery</span>
+        <h2 style="font-family: var(--font-heading); font-size: 1.8rem; margin-top: 6px;">Reset Security PIN</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Enter your registered recovery email to update your PIN in real time.</p>
+      </div>
+
+      <form id="admin-forgot-form">
+        <div class="form-group">
+          <label for="forgot-email-input">Registered Recovery Email</label>
+          <input type="email" id="forgot-email-input" placeholder="subhamkoundel2050@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label for="new-pin-input">New Security PIN</label>
+          <input type="password" id="new-pin-input" placeholder="Enter new Security PIN" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" style="padding: 12px; margin-top: 10px;"><i class="fa-solid fa-arrows-rotate"></i> Reset Password Now</button>
+        <div class="form-link-row" style="margin-top: 12px;">
+          <button type="button" class="btn-text-link" id="back-to-login-link" style="background: none; border: none; color: var(--accent-secondary); cursor: pointer; font-size: 0.85rem;"><i class="fa-solid fa-arrow-left"></i> Back to Login</button>
+        </div>
+        <div class="form-status-msg" id="forgot-status-msg" style="text-align: center; margin-top: 10px;"></div>
+      </form>
+    </div>
+
+    <!-- 3. FULL STANDALONE CMS CONTROL CENTER DASHBOARD -->
+    <div id="admin-dashboard-view" class="admin-card-box" style="display: none;">
+      
+      <!-- Top Header -->
+      <div class="admin-header-bar">
+        <div>
+          <span class="section-badge"><i class="fa-solid fa-sliders"></i> Full Website Editor</span>
+          <h1 style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--text-primary); margin-top: 2px;">Standalone CMS Control Center</h1>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">Click "✏️ Edit Item" on any section component to open its interactive Pop-Up Editor!</p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="btn btn-secondary btn-sm" id="admin-logout-btn"><i class="fa-solid fa-power-off"></i> Logout</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Component Navigation Tabs -->
+      <div class="admin-nav-tabs" id="admin-nav-tabs">
+        <button class="admin-tab-btn active" data-tab="tab-hero"><i class="fa-solid fa-house"></i> Hero & Profile</button>
+        <button class="admin-tab-btn" data-tab="tab-about"><i class="fa-solid fa-user"></i> About Me & Bio</button>
+        <button class="admin-tab-btn" data-tab="tab-education"><i class="fa-solid fa-graduation-cap"></i> Education</button>
+        <button class="admin-tab-btn" data-tab="tab-skills"><i class="fa-solid fa-bolt"></i> Skills & Toolkit</button>
+        <button class="admin-tab-btn" data-tab="tab-experience"><i class="fa-solid fa-briefcase"></i> Experience</button>
+        <button class="admin-tab-btn" data-tab="tab-cases"><i class="fa-solid fa-folder-open"></i> Case Studies</button>
+        <button class="admin-tab-btn" data-tab="tab-posts"><i class="fa-solid fa-share-nodes"></i> LinkedIn & IG Posts</button>
+        <button class="admin-tab-btn" data-tab="tab-contact"><i class="fa-solid fa-address-card"></i> Contact & Social Badges</button>
+      </div>
+
+      <!-- TAB 1: HERO & PROFILE -->
+      <div class="admin-tab-pane active" id="tab-hero">
+        <h3 class="component-group-title"><i class="fa-solid fa-user-pen"></i> Hero Section & Personal Info</h3>
+        <div class="cms-summary-card">
+          <div class="cms-summary-info">
+            <span class="cms-summary-title" id="sum-hero-name">Shubam Koundel</span>
+            <span class="cms-summary-meta" id="sum-hero-role">Associate Consultant - Marketing</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openPopupEditor('hero')"><i class="fa-solid fa-pen-to-square"></i> Pop-Up Edit Hero</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: ABOUT ME & BIO -->
+      <div class="admin-tab-pane" id="tab-about">
+        <h3 class="component-group-title"><i class="fa-solid fa-user-gear"></i> About Me & Bio Paragraphs</h3>
+        <div class="cms-summary-card">
+          <div class="cms-summary-info">
+            <span class="cms-summary-title">About Me Bio Content</span>
+            <span class="cms-summary-meta">Edit bio paragraphs and personal background pitch</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openPopupEditor('about')"><i class="fa-solid fa-pen-to-square"></i> Pop-Up Edit Bio</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: EDUCATION -->
+      <div class="admin-tab-pane" id="tab-education">
+        <h3 class="component-group-title"><i class="fa-solid fa-graduation-cap"></i> Standalone Educational Background</h3>
+        <div class="cms-summary-card">
+          <div class="cms-summary-info">
+            <span class="cms-summary-title">MCA & BCA Academic Degrees</span>
+            <span class="cms-summary-meta">Ramaiah Institute of Technology & Bharati Vidyapeeth</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openPopupEditor('education')"><i class="fa-solid fa-pen-to-square"></i> Pop-Up Edit Degrees</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: SKILLS & TOOLKIT -->
+      <div class="admin-tab-pane" id="tab-skills">
+        <h3 class="component-group-title"><i class="fa-solid fa-bolt"></i> Skill Categories & Tools Toolkit</h3>
+        <div class="cms-interactive-list" id="cms-skills-summary-list"></div>
+        <button class="btn btn-outline btn-full add-card-btn" id="add-skill-btn"><i class="fa-solid fa-plus"></i> Add New Skill Category</button>
+      </div>
+
+      <!-- TAB 5: EXPERIENCE -->
+      <div class="admin-tab-pane" id="tab-experience">
+        <h3 class="component-group-title"><i class="fa-solid fa-briefcase"></i> Work Experience Timeline</h3>
+        <div class="cms-interactive-list" id="cms-exp-summary-list"></div>
+        <button class="btn btn-outline btn-full add-card-btn" id="add-exp-btn"><i class="fa-solid fa-plus"></i> Add New Work Experience</button>
+      </div>
+
+      <!-- TAB 6: CASE STUDIES -->
+      <div class="admin-tab-pane" id="tab-cases">
+        <h3 class="component-group-title"><i class="fa-solid fa-folder-open"></i> Portfolio Case Studies</h3>
+        <div class="cms-interactive-list" id="cms-cases-summary-list"></div>
+        <button class="btn btn-outline btn-full add-card-btn" id="add-case-btn"><i class="fa-solid fa-plus"></i> Add New Case Study</button>
+      </div>
+
+      <!-- TAB 7: LINKEDIN & IG POSTS -->
+      <div class="admin-tab-pane" id="tab-posts">
+        <h3 class="component-group-title"><i class="fa-solid fa-share-nodes"></i> LinkedIn & Instagram Social Content</h3>
+        <div class="cms-interactive-list" id="cms-posts-summary-list"></div>
+        <button class="btn btn-outline btn-full add-card-btn" id="add-post-btn"><i class="fa-solid fa-plus"></i> Add New Social Post</button>
+      </div>
+
+      <!-- TAB 8: CONTACT & SOCIAL BADGES -->
+      <div class="admin-tab-pane" id="tab-contact">
+        <h3 class="component-group-title"><i class="fa-solid fa-address-card"></i> Contact Information & Footer Badges</h3>
+        <div class="cms-interactive-list" id="cms-socials-summary-list"></div>
+        <button class="btn btn-outline btn-full add-card-btn" id="add-social-btn"><i class="fa-solid fa-plus"></i> Add New Contact Social Badge</button>
+      </div>
+
+      <!-- Global Actions Bar -->
+      <div class="admin-global-actions" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+        <button class="btn btn-secondary btn-sm" id="reset-all-data-btn"><i class="fa-solid fa-rotate-left"></i> Reset Portfolio to Default</button>
+        <div class="form-status-msg" id="cms-global-status"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- POP-UP EDITOR MODAL OVERLAY -->
+  <div class="edit-popup-modal-overlay" id="edit-popup-modal">
+    <div class="edit-popup-container">
+      <div class="edit-popup-header">
+        <h3 class="edit-popup-title" id="edit-popup-title"><i class="fa-solid fa-pen-to-square"></i> Edit Component</h3>
+        <button class="modal-close-btn" id="edit-popup-close-btn" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="edit-popup-form" style="display: flex; flex-direction: column; flex-grow: 1; overflow: hidden;">
+        <div class="edit-popup-body" id="edit-popup-body">
+          <!-- Dynamic Form Inputs Inserted by JS -->
+        </div>
+        <div class="edit-popup-footer">
+          <button type="button" class="btn btn-secondary btn-sm" id="edit-popup-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 30-SECOND ACCESS DENIED POP-UP MODAL OVERLAY -->
+  <div class="edit-popup-modal-overlay" id="access-denied-modal">
+    <div class="edit-popup-container" style="max-width: 460px; text-align: center;">
+      <div class="edit-popup-header" style="justify-content: center; background: rgba(239, 68, 68, 0.15); border-bottom-color: rgba(239, 68, 68, 0.4);">
+        <h3 style="color: #ef4444; font-family: var(--font-heading); font-size: 1.35rem; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-ban"></i> ENTRY DENIED!</h3>
+      </div>
+      <div class="edit-popup-body" style="align-items: center; padding: 20px;">
+        <img src="https://media.giphy.com/media/l2JdUCgoylxAHpHmU/giphy.gif" alt="Entry Denied Meme" style="width: 100%; max-width: 260px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.6);" />
+        <h4 style="color: #ef4444; font-family: var(--font-heading); font-size: 1.15rem; margin-top: 10px;">Don't try this! It's not a good thing to do!</h4>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">You have failed 3 security PIN attempts.</p>
+        <div style="font-family: var(--font-code); font-size: 1.05rem; color: #f87171; font-weight: 700; background: rgba(0,0,0,0.45); padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.4); margin-top: 6px;" id="lockout-countdown-text">
+          Access Locked: 30s remaining
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+</body>
+</html>
